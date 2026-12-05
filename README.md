@@ -31,11 +31,9 @@ stays intact.
   `misaf/vendra-tenant`, `misaf/vendra-localization`, `misaf/vendra-user`
   and `misaf/vendra-support`
 
-Registration and provisioning validate credentials through `vendra-user`’s
-`Support\UserRules::username()` and `password()`. Username rules require 3–12
-letters, numbers, dashes, or underscores; registration additionally requires ASCII.
-Password strength follows the application default policy, for a supplied
-`--password` and for the generated one alike.
+Reseller registration uses an email address and the application password policy.
+Provisioning also requires a username for the store administrator and validates it
+with `Support\UserRules::username()`. Generated passwords follow the same policy.
 
 ## Installation
 
@@ -45,7 +43,9 @@ php artisan vendor:publish --tag=vendra-reseller-migrations
 php artisan migrate
 ```
 
-The published migration creates the `resellers` table; the host application's `config/auth.php` points the `reseller`
+The published migrations create the `resellers` table and clear legacy usernames
+from reseller accounts. A schema rollback uses the account email for the restored
+username. The host application's `config/auth.php` points the `reseller`
 guard at the tenantless `reseller` provider and the `reseller`
 password broker, which stores its reset tokens in
 `reseller_password_reset_tokens` so neither a tenant user sharing the email nor
@@ -72,7 +72,6 @@ use Misaf\VendraReseller\Actions\CreateResellerAction;
 
 $reseller = app(CreateResellerAction::class)->execute(
     plan: $plan,
-    username: 'acme',
     email: 'user@acme.test',
     password: $password,
 );
@@ -90,7 +89,7 @@ main account and repoints the reseller to it — the former identity is never
 deleted. There is no separate account disable: deactivate the reseller.
 
 A reseller stores no name, description, slug, or contact email of its own: it
-is identified by its main account's username (`Reseller::displayName()`, or
+is identified by its main account's email (`Reseller::displayName()`, or
 `Reseller::displayNames()` for option lists), and subscription notifications
 go to that account.
 
@@ -197,7 +196,7 @@ credit: `Actions\CreditResellerWalletAction` records a payment made outside
 the platform as a settled deposit with a note.
 
 Every paid charge is invoiced by the subscription engine. `Reseller::billingDetails()`
-supplies the buyer: the optional `billing_name` (falling back to the username),
+supplies the buyer: the optional `billing_name` (falling back to the email address),
 `billing_address` and `tax_id`, which `Actions\UpdateResellerBillingDetailsAction`
 sets; invoices already issued keep the details they were issued with.
 `NotifyInvoiceIssued` emails the reseller user a link to its invoices through the
@@ -213,7 +212,7 @@ php artisan vendra-reseller:provision-store {name} {domain} {username} {email} \
 Provisions a store with its domain, administrator user, and role assignment. It calls
 `Misaf\VendraStore\Actions\ProvisionStoreAction` — the reseller-specific
 part is only which reseller is attached (`--reseller`, by id or by its user's
-username), or created and subscribed (`--plan`).
+email), or created and subscribed (`--plan`).
 
 ## Panel
 

@@ -249,11 +249,11 @@ final class Reseller extends Model implements ShouldLogActivity, SubscriptionSub
     }
 
     /**
-     * Get the main account's username, since a reseller has no name of its own.
+     * Get the main account's email, since a reseller has no name of its own.
      */
     public function displayName(): string
     {
-        return $this->user->username;
+        return $this->user->email;
     }
 
     /**

@@ -25,17 +25,16 @@ final readonly class CreateResellerAction
      */
     public function execute(
         Plan $plan,
-        string $username,
         string $email,
         string $password,
         ?Carbon $startsAt = null,
         bool $active = true,
         bool $emailVerified = true,
     ): array {
-        return DB::transaction(function () use ($plan, $username, $email, $password, $startsAt, $active, $emailVerified): array {
+        return DB::transaction(function () use ($plan, $email, $password, $startsAt, $active, $emailVerified): array {
             $user = $this->createUserAction->execute(
                 tenant: null,
-                username: $username,
+                username: null,
                 email: $email,
                 password: $password,
                 isVerified: $emailVerified,

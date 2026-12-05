@@ -23,7 +23,6 @@ final class Register extends \Filament\Auth\Pages\Register
     {
         return $schema
             ->components([
-                $this->getUsernameFormComponent(),
                 $this->getEmailFormComponent(),
                 $this->getPasswordFormComponent(),
                 $this->getPasswordConfirmationFormComponent(),
@@ -31,22 +30,11 @@ final class Register extends \Filament\Auth\Pages\Register
             ]);
     }
 
-    protected function getUsernameFormComponent(): Component
-    {
-        return TextInput::make('username')
-            ->label(__('vendra-reseller::attributes.username'))
-            ->autofocus()
-            ->minLength(UserRules::USERNAME_MIN_LENGTH)
-            ->maxLength(UserRules::USERNAME_MAX_LENGTH)
-            ->rules([...UserRules::username(), 'ascii'])
-            ->required()
-            ->rule(UserRules::unique('username'));
-    }
-
     protected function getEmailFormComponent(): Component
     {
         return TextInput::make('email')
             ->label(__('vendra-reseller::attributes.email'))
+            ->autofocus()
             ->email()
             ->maxLength(255)
             ->required()
@@ -86,12 +74,10 @@ final class Register extends \Filament\Auth\Pages\Register
     protected function handleRegistration(#[SensitiveParameter] array $data): Model
     {
         $planId = Arr::get($data, 'plan_id', null);
-        $username = Arr::get($data, 'username', null);
         $email = Arr::get($data, 'email', null);
         $password = Arr::get($data, 'password', null);
 
         throw_if(! is_numeric($planId)
-            || ! is_string($username)
             || ! is_string($email)
             || ! is_string($password), InvalidArgumentException::class, 'Invalid reseller registration details.');
 
@@ -99,7 +85,6 @@ final class Register extends \Filament\Auth\Pages\Register
 
         ['user' => $user] = resolve(CreateResellerAction::class)->execute(
             plan: $plan,
-            username: $username,
             email: $email,
             password: $password,
             emailVerified: false,

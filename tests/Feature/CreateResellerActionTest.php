@@ -18,7 +18,7 @@ it('creates a reseller subscribed to a plan for its period', function (): void {
 
     $result = resolve(CreateResellerAction::class)->execute(
         plan: $plan,
-        username: 'acme_owner',
+
         email: 'admin@acme.test',
         password: 'Secure123',
     );
@@ -26,6 +26,7 @@ it('creates a reseller subscribed to a plan for its period', function (): void {
     expect(Arr::get($result, 'reseller'))->toBeInstanceOf(Reseller::class)
         ->and(Arr::get($result, 'reseller')->exists)->toBeTrue()
         ->and(Arr::get($result, 'user'))->toBeInstanceOf(User::class)
+        ->and(Arr::get($result, 'user')->username)->toBeNull()
         ->and(Reseller::forUser(Arr::get($result, 'user'))?->is(Arr::get($result, 'reseller')))->toBeTrue()
         ->and(Arr::get($result, 'subscription')->status)->toBe(SubscriptionStatus::Active)
         ->and(Arr::get($result, 'subscription')->plan_id)->toBe($plan->getKey())
@@ -37,7 +38,7 @@ it('creates a reseller subscribed to a plan for its period', function (): void {
 it('creates a reseller with the requested active state', function (): void {
     $result = resolve(CreateResellerAction::class)->execute(
         plan: Plan::factory()->active()->create(),
-        username: 'paused_owner',
+
         email: 'admin@paused.test',
         password: 'Secure123',
         active: false,

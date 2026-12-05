@@ -43,7 +43,7 @@ it('keeps the reseller user free of any tenant, even inside a tenant context', f
 
     $result = resolve(CreateResellerAction::class)->execute(
         plan: Plan::factory()->active()->create(),
-        username: 'tenant_free',
+
         email: 'tenant-free@reseller.test',
         password: 'Secure123',
     );

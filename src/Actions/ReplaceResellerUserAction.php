@@ -24,19 +24,18 @@ final readonly class ReplaceResellerUserAction
      */
     public function execute(
         Reseller $reseller,
-        string $username,
         string $email,
         string $password,
         bool $emailVerified = true,
     ): User {
-        return DB::transaction(function () use ($reseller, $username, $email, $password, $emailVerified): User {
+        return DB::transaction(function () use ($reseller, $email, $password, $emailVerified): User {
             $lockedReseller = $reseller->refreshForUpdate();
 
             throw_if($lockedReseller->trashed(), (new ModelNotFoundException)->setModel(Reseller::class));
 
             $user = $this->createUserAction->execute(
                 tenant: null,
-                username: $username,
+                username: null,
                 email: $email,
                 password: $password,
                 isVerified: $emailVerified,

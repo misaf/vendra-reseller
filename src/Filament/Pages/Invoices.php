@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Misaf\VendraReseller\Filament\Pages;
 
 use BackedEnum;
-use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Schema;
@@ -15,10 +14,9 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Misaf\VendraReseller\Filament\Concerns\InteractsWithCurrentReseller;
+use Misaf\VendraReseller\Filament\Pages\Invoices\Actions\DownloadSubscriptionInvoiceTableAction;
 use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraSubscription\Models\SubscriptionInvoice;
-use Misaf\VendraSubscription\Support\SubscriptionInvoicePdf;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class Invoices extends Page implements HasTable
 {
@@ -67,16 +65,8 @@ final class Invoices extends Page implements HasTable
                     ->state(fn (SubscriptionInvoice $record): string => $record->formattedTotal()),
             ])
             ->recordActions([
-                Action::make('download')
-                    ->label(__('vendra-reseller::attributes.download'))
-                    ->icon(Heroicon::OutlinedArrowDownTray)
-                    ->action(fn (SubscriptionInvoice $record): StreamedResponse => response()->streamDownload(
-                        function () use ($record): void {
-                            echo SubscriptionInvoicePdf::render($record);
-                        },
-                        $record->downloadName(),
-                        ['Content-Type' => 'application/pdf'],
-                    )),
+                DownloadSubscriptionInvoiceTableAction::make()
+                    ->label(__('vendra-reseller::attributes.download')),
             ])
             ->emptyStateHeading(__('vendra-reseller::attributes.no_invoices'));
     }

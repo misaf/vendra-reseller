@@ -75,7 +75,7 @@ it('delivers activation listeners outside the reseller creation transaction', fu
 
     resolve(CreateResellerAction::class)->execute(
         plan: Plan::factory()->create(),
-        username: 'reseller-user',
+
         email: 'user@example.com',
         password: 'secret-password',
     );

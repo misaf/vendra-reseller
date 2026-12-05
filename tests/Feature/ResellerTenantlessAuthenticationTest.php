@@ -42,7 +42,7 @@ it('authenticates the tenantless user when a tenant row shares the email', funct
 
     $reseller = Reseller::factory()->active()->create();
     $user = resellerTenantlessUser($reseller, [
-        'username' => 'reseller_owner',
+        'username' => null,
         'email' => $email,
     ]);
 
@@ -72,7 +72,7 @@ it('rejects the tenant password and wrong passwords on the reseller panel', func
     ]);
 
     resellerTenantlessUser(Reseller::factory()->active()->create(), [
-        'username' => 'reseller_owner2',
+        'username' => null,
         'email' => $email,
     ]);
 
@@ -104,7 +104,7 @@ it('does not let a tenant-only user into the reseller panel', function (): void 
     $email = 'reseller-tenant-only@example.test';
 
     $tenantUser = User::factory()->forTenant($tenant)->create([
-        'username' => 'reseller_only',
+        'username' => null,
         'email' => $email,
         'password' => Hash::make('tenant-password'),
     ]);
@@ -139,7 +139,7 @@ it('restores reseller sessions only for the tenantless user via remember token',
     ]);
 
     $user = resellerTenantlessUser(Reseller::factory()->active()->create(), [
-        'username' => 'reseller_rem_owner',
+        'username' => null,
         'email' => $email,
         'remember_token' => 'tenantless-remember-token',
     ]);
@@ -176,7 +176,7 @@ it('routes the reseller password reset flow to the tenantless identity and store
     ]);
 
     $user = resellerTenantlessUser(Reseller::factory()->active()->create(), [
-        'username' => 'reseller_reset_owner',
+        'username' => null,
         'email' => $email,
     ]);
 

@@ -6,7 +6,6 @@ namespace Misaf\VendraReseller\Filament\Pages;
 
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Grid;
@@ -25,6 +24,7 @@ use Misaf\VendraSubscription\Models\Subscription;
 use Misaf\VendraSubscription\Models\SubscriptionPayment;
 use Misaf\VendraSubscription\Support\MoneyFormatter;
 use Misaf\VendraSubscription\Support\PlanCoverage;
+use Misaf\VendraSupport\Filament\Infolists\Components\BooleanIconEntry;
 
 final class Billing extends Page
 {
@@ -70,9 +70,8 @@ final class Billing extends Page
                             ->label(__('vendra-reseller::attributes.renews_on'))
                             ->state(fn (): ?string => self::displayedSubscription()?->ends_at?->format('Y-m-d'))
                             ->placeholder('—'),
-                        IconEntry::make('auto_renews')
+                        BooleanIconEntry::make('auto_renews')
                             ->label(__('vendra-reseller::attributes.auto_renews'))
-                            ->boolean()
                             ->state(fn (): ?bool => self::displayedSubscription()?->auto_renews),
                         TextEntry::make('scheduled_plan')
                             ->label(__('vendra-reseller::attributes.scheduled_plan'))

@@ -246,7 +246,6 @@ it('registers a reseller with an initial subscription', function (): void {
 
     livewire(Register::class)
         ->fillForm([
-            'username' => 'new_reseller',
             'email' => 'new@reseller.test',
             'password' => 'Secure123',
             'passwordConfirmation' => 'Secure123',
@@ -263,7 +262,8 @@ it('registers a reseller with an initial subscription', function (): void {
         ->and($user->tenant_id)->toBeNull()
         ->and($user->canAccessPanel(Filament::getPanel('reseller')))->toBeTrue()
         ->and(Hash::check('Secure123', $user->password))->toBeTrue()
-        ->and($reseller?->displayName())->toBe('new_reseller')
+        ->and($user->username)->toBeNull()
+        ->and($reseller?->displayName())->toBe('new@reseller.test')
         ->and($reseller?->activeSubscription()?->plan_id)->toBe($plan->getKey());
 });
 
@@ -273,7 +273,6 @@ it('rejects inactive plans during reseller registration', function (): void {
 
     livewire(Register::class)
         ->fillForm([
-            'username' => 'new_reseller',
             'email' => 'new@reseller.test',
             'password' => 'Secure123',
             'passwordConfirmation' => 'Secure123',
@@ -673,7 +672,6 @@ it('offers only free plans at registration', function (): void {
     livewire(Register::class)
         ->assertFormFieldExists('plan_id', fn (Select $field): bool => array_keys($field->getOptions()) === [$free->getKey()])
         ->fillForm([
-            'username' => 'paid_reseller',
             'email' => 'paid@reseller.test',
             'password' => 'Secure123',
             'passwordConfirmation' => 'Secure123',
@@ -683,7 +681,7 @@ it('offers only free plans at registration', function (): void {
         ->assertHasFormErrors(['plan_id']);
 });
 
-it('lets a store administrator register as a reseller with the same email and username', function (): void {
+it('lets a store administrator register as a reseller with the same email', function (): void {
     $plan = Plan::factory()->create(['active' => true]);
     User::factory()->create([
         'tenant_id' => createTestTenant()->getKey(),
@@ -695,7 +693,6 @@ it('lets a store administrator register as a reseller with the same email and us
 
     livewire(Register::class)
         ->fillForm([
-            'username' => 'shared_name',
             'email' => 'shared@reseller.test',
             'password' => 'Secure123',
             'passwordConfirmation' => 'Secure123',

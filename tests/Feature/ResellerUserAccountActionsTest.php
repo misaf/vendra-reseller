@@ -55,7 +55,6 @@ it('replaces the main account while preserving the former identity', function ()
 
     $replacement = resolve(ReplaceResellerUserAction::class)->execute(
         $reseller,
-        'replacement',
         'replacement@reseller.test',
         'SecurePassword123',
     );
@@ -67,6 +66,7 @@ it('replaces the main account while preserving the former identity', function ()
         ->and(Reseller::forUser($formerUser))->toBeNull()
         ->and($formerUser->canAccessPanel(Filament::getPanel('reseller')))->toBeFalse()
         ->and($replacement->tenant_id)->toBeNull()
+        ->and($replacement->username)->toBeNull()
         ->and(Hash::check('SecurePassword123', $replacement->password))->toBeTrue();
 });
 
@@ -77,7 +77,7 @@ it('moves open subscription payments to the replacement main account', function 
     $pending = SubscriptionPayment::factory()->for($subscription)->forPayer($formerUser)->create(['status' => SubscriptionPaymentStatus::Pending]);
     $paid = SubscriptionPayment::factory()->for($subscription)->forPayer($formerUser)->create(['status' => SubscriptionPaymentStatus::Paid]);
 
-    $newUser = resolve(ReplaceResellerUserAction::class)->execute($reseller, 'new_main', 'new-main@reseller.test', 'Secure123');
+    $newUser = resolve(ReplaceResellerUserAction::class)->execute($reseller, 'new-main@reseller.test', 'Secure123');
 
     expect($pending->refresh()->payer_id)->toBe($newUser->getKey())
         ->and($paid->refresh()->payer_id)->toBe($formerUser->getKey());

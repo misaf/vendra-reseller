@@ -10,6 +10,7 @@ use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StoreDomain;
 use Misaf\VendraSubscription\Models\Plan;
+use Misaf\VendraSubscription\Models\Subscription;
 use Misaf\VendraSupport\Contracts\SubscriptionCharger;
 
 it('rejects administrator credentials that fail the shared user rules', function (string $username, string $password): void {
@@ -94,4 +95,22 @@ it('leaves no reseller behind when a paid plan cannot hold the store yet', funct
 
     expect(Store::query()->count())->toBe(0)
         ->and(Reseller::query()->withTrashed()->count())->toBe(0);
+});
+
+it('attaches a provisioned store to the reseller identified by email', function (): void {
+    Queue::fake();
+    $reseller = Reseller::factory()->active()->create();
+    $plan = Plan::factory()->active()->maxUnits(2)->create();
+    Subscription::factory()->forSubscriber($reseller)->for($plan)->create();
+
+    $this->artisan('vendra-reseller:provision-store', [
+        'name' => 'Acme',
+        'domain' => 'acme.test',
+        'username' => 'admin_acme',
+        'email' => 'admin@acme.test',
+        '--reseller' => $reseller->user->email,
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    expect(Store::query()->sole()->reseller_id)->toBe($reseller->id);
 });

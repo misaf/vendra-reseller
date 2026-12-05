@@ -32,7 +32,7 @@ use Misaf\VendraUser\Support\UserRules;
         {email : Email address for the tenant administrator}
         {--if-missing : Skip provisioning when the tenant domain already exists}
         {--password= : Password for the tenant administrator (random when omitted)}
-        {--reseller= : Attach the store to an existing reseller (id or username of its user)}
+        {--reseller= : Attach the store to an existing reseller (id or email of its user)}
         {--plan= : Create a reseller for this store subscribed to the given plan (id or slug)}
         {--seed : Run default tenant seeders after provisioning}')]
 final class ProvisionStoreCommand extends Command implements PromptsForMissingInput
@@ -158,7 +158,6 @@ final class ProvisionStoreCommand extends Command implements PromptsForMissingIn
 
         ['reseller' => $reseller] = $this->createResellerAction->execute(
             plan: $plan,
-            username: Arr::string($data, 'username'),
             email: Arr::string($data, 'email'),
             password: $password,
         );
@@ -167,7 +166,7 @@ final class ProvisionStoreCommand extends Command implements PromptsForMissingIn
     }
 
     /**
-     * Find a reseller by id, or by the username of its user.
+     * Find a reseller by id, or by the email of its user.
      */
     private function findReseller(string $identifier): ?Reseller
     {
@@ -177,7 +176,7 @@ final class ProvisionStoreCommand extends Command implements PromptsForMissingIn
                 fn (Builder $query): Builder => $query->whereKey((int) $identifier),
                 fn (Builder $query): Builder => $query->whereHas(
                     'user',
-                    fn (Builder $query): Builder => $query->where('username', $identifier),
+                    fn (Builder $query): Builder => $query->where('email', $identifier),
                 ),
             )
             ->first();

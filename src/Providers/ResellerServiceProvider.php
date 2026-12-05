@@ -53,6 +53,7 @@ final class ResellerServiceProvider extends PackageServiceProvider
             ->hasTranslations()
             ->hasMigrations([
                 'create_resellers_table',
+                'remove_reseller_usernames',
             ])
             ->hasConsoleCommand(ProvisionStoreCommand::class);
     }
