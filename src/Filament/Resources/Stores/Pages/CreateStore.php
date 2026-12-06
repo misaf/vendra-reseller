@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Misaf\VendraReseller\Filament\Resources\Stores\Pages;
+
+use InvalidArgumentException;
+use Misaf\VendraReseller\Filament\Resources\Stores\StoreResource;
+use Misaf\VendraReseller\Models\Reseller;
+use Misaf\VendraStore\Filament\Pages\CreateStorePage;
+use Misaf\VendraSubscription\Contracts\SubscriptionSubscriber;
+
+final class CreateStore extends CreateStorePage
+{
+    protected static string $resource = StoreResource::class;
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    protected function resolveReseller(array $data): SubscriptionSubscriber
+    {
+        $resellerId = StoreResource::currentResellerId();
+
+        throw_if($resellerId === null, InvalidArgumentException::class, 'No billing reseller for the current user.');
+
+        return Reseller::query()->findOrFail($resellerId);
+    }
+}
