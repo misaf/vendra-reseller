@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-reseller",
     "description": "Reseller domain and self-service panel for the Vendra platform",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "reseller"
     ],
-    "homepage": "https://github.com/misaf/vendra-reseller",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,7 +17,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-reseller",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-reseller/issues",
+        "source": "https://github.com/misaf/vendra-reseller"
+    },
     "require": {
         "php": "^8.4",
         "filament/filament": "^5.6.8",
@@ -38,6 +42,8 @@
         "spatie/laravel-package-tools": "^1.93.1",
         "spatie/laravel-sluggable": "^4.0.2"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraReseller\\": "src/"
@@ -46,14 +52,6 @@
     "autoload-dev": {
         "psr-4": {
             "Misaf\\VendraReseller\\Database\\Factories\\": "database/factories/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraReseller\\Providers\\ResellerServiceProvider",
-                "Misaf\\VendraReseller\\Providers\\ResellerPanelServiceProvider"
-            ]
         }
     },
     "config": {
@@ -66,11 +64,13 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-reseller/issues",
-        "source": "https://github.com/misaf/vendra-reseller"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraReseller\\Providers\\ResellerServiceProvider",
+                "Misaf\\VendraReseller\\Providers\\ResellerPanelServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }
