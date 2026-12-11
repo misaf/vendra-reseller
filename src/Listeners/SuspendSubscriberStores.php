@@ -9,6 +9,7 @@ use Misaf\VendraReseller\Support\ResellerStoreSuspender;
 use Misaf\VendraSubscription\Contracts\SubscriptionSubscriber;
 use Misaf\VendraSubscription\Events\SubscriptionCancelled;
 use Misaf\VendraSubscription\Events\SubscriptionGraceExpired;
+use Misaf\VendraSubscription\Models\Subscription;
 
 final readonly class SuspendSubscriberStores
 {
@@ -19,7 +20,7 @@ final readonly class SuspendSubscriberStores
         $subscriber = $event->subscription->subscriber;
 
         // Cancelling a pending plan change must not suspend stores the current plan still pays for.
-        if (! $subscriber instanceof SubscriptionSubscriber || $subscriber->activeSubscription() !== null) {
+        if (! $subscriber instanceof SubscriptionSubscriber || $subscriber->activeSubscription() instanceof Subscription) {
             return;
         }
 

@@ -25,6 +25,7 @@ use Misaf\VendraReseller\Filament\Resources\Stores\Schemas\StoreForm;
 use Misaf\VendraReseller\Filament\Resources\Stores\Schemas\StoreInfolist;
 use Misaf\VendraReseller\Filament\Resources\Stores\Tables\StoreTable;
 use Misaf\VendraReseller\Filament\Resources\Stores\Widgets\StoreStatusOverview;
+use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraStore\Filament\Widgets\StorePlanUsage;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Settings\StoreCreationSettings;
@@ -97,7 +98,7 @@ final class StoreResource extends Resource
 
         $reseller = self::currentReseller();
 
-        return $reseller !== null && $reseller->active;
+        return $reseller instanceof Reseller && $reseller->active;
     }
 
     /**

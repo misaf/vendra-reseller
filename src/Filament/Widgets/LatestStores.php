@@ -11,6 +11,7 @@ use Filament\Widgets\TableWidget as BaseWidget;
 use Illuminate\Database\Eloquent\Builder;
 use Misaf\VendraReseller\Filament\Concerns\InteractsWithCurrentReseller;
 use Misaf\VendraReseller\Filament\Resources\Stores\StoreResource;
+use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraStore\Enums\StoreStatus;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
@@ -33,7 +34,7 @@ final class LatestStores extends BaseWidget
     {
         $reseller = self::currentReseller();
 
-        return $reseller !== null && $reseller->stores()->exists();
+        return $reseller instanceof Reseller && $reseller->stores()->exists();
     }
 
     public function table(Table $table): Table

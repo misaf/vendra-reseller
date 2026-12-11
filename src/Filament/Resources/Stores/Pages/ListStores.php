@@ -8,6 +8,7 @@ use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Misaf\VendraReseller\Filament\Resources\Stores\StoreResource;
 use Misaf\VendraReseller\Filament\Resources\Stores\Widgets\StoreStatusOverview;
+use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraStore\Support\StoreQuota;
 
 final class ListStores extends ListRecords
@@ -43,7 +44,7 @@ final class ListStores extends ListRecords
         return once(function (): ?int {
             $reseller = StoreResource::currentReseller();
 
-            return $reseller === null ? null : resolve(StoreQuota::class)->remainingStores($reseller);
+            return ! $reseller instanceof Reseller ? null : resolve(StoreQuota::class)->remainingStores($reseller);
         });
     }
 }

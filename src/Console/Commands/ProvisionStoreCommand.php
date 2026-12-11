@@ -133,7 +133,7 @@ final class ProvisionStoreCommand extends Command implements PromptsForMissingIn
         if ($resellerOption !== null) {
             $reseller = $this->findReseller((string) $resellerOption);
 
-            if ($reseller === null) {
+            if (! $reseller instanceof Reseller) {
                 $this->error(sprintf('Reseller [%s] was not found.', $resellerOption));
 
                 return false;
@@ -150,7 +150,7 @@ final class ProvisionStoreCommand extends Command implements PromptsForMissingIn
 
         $plan = $this->findPlan((string) $planOption);
 
-        if ($plan === null) {
+        if (! $plan instanceof Plan) {
             $this->error(sprintf('Plan [%s] was not found.', $planOption));
 
             return false;
