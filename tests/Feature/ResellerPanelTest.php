@@ -554,6 +554,28 @@ it('lets a user create a store within the plan limit', function (): void {
         ->and(Arr::get($deployment->configuration, 'contact.mobilePhone'))->toBe('00000000000');
 });
 
+it('allows a reseller to create a Persian-only storefront', function (): void {
+    $reseller = Reseller::factory()->active()->create();
+    Subscription::factory()->forSubscriber($reseller)->for(Plan::factory()->active()->maxUnits(2))->create();
+    actAsResellerUser($reseller);
+
+    livewire(CreateStore::class)
+        ->fillForm([
+            ...resellerStorefrontFormData(),
+            'domain' => 'persian-only.test',
+            'email' => 'admin@persian-only.test',
+            'storefront_default_locale' => 'fa',
+            'storefront_name_fa' => 'باغ رز',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $deployment = StorefrontDeployment::query()->sole();
+    expect($deployment->configuration['localization'])->toBe([
+        'defaultLocale' => 'fa', 'enabledLocales' => ['fa'], 'multilingual' => false,
+    ])->and($deployment->configuration['name'])->toBe(['fa' => 'باغ رز']);
+});
+
 it('requires only storefront identity when a reseller creates a store', function (): void {
     $reseller = Reseller::factory()->active()->create();
     Subscription::factory()->forSubscriber($reseller)->for(Plan::factory()->active()->maxUnits(2))->create();

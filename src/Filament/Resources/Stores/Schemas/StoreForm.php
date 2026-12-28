@@ -57,7 +57,7 @@ final class StoreForm
                     ->visibleOn('create'),
 
                 Grid::make(2)
-                    ->schema(StorefrontConfigurationFields::creationIdentityFields(optional: false))
+                    ->schema([...StorefrontConfigurationFields::creationIdentityFields(optional: false), ...StorefrontConfigurationFields::localeFields(), ...StorefrontConfigurationFields::creationLocaleNames()])
                     ->visibleOn('create')
                     ->columnSpanFull(),
             ])
